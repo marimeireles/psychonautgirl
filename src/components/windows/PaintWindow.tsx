@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Canvas as FabricCanvas, PencilBrush } from "fabric";
-import { Paintbrush, Eraser, Square, Circle, Trash2 } from "lucide-react";
+import { Paintbrush, Eraser, Square, Circle, Trash2, Save } from "lucide-react";
 import { toast } from "sonner";
 
 export const PaintWindow = () => {
@@ -51,6 +51,17 @@ export const PaintWindow = () => {
     toast.success("Canvas cleared!");
   };
 
+  const handleSave = () => {
+    if (!fabricCanvas) return;
+    // multiplier 2 gives a sharper picture than the small on-screen canvas
+    const url = fabricCanvas.toDataURL({ format: "png", multiplier: 2 });
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "u-did-great.png";
+    a.click();
+    toast.success("Painting saved!");
+  };
+
   return (
     <div className="flex flex-col gap-2 overflow-y-auto h-full">
       {/* Toolbar */}
@@ -76,6 +87,13 @@ export const PaintWindow = () => {
           title="Clear"
         >
           <Trash2 className="w-4 h-4" />
+        </button>
+        <button
+          onClick={handleSave}
+          className="win95-border bg-card hover:bg-muted p-1.5"
+          title="Save as PNG"
+        >
+          <Save className="w-4 h-4" />
         </button>
         <div className="w-px h-6 bg-border mx-1" />
         {colors.map((color) => (

@@ -321,6 +321,8 @@ const Food = () => {
   const [picked, setPicked] = useState<{ hit: FoodHit; grams: string } | null>(null);
   const [report, setReport] = useState("");
   const [hop, setHop] = useState(false);
+  const [periodReport, setPeriodReport] = useState<{ kind: "week" | "month" | "overall"; text: string } | null>(null);
+  useEffect(() => setPeriodReport(null), [rows]);
   // a report describes one day as it was when generated; drop it when either changes
   useEffect(() => setReport(""), [day, rows]);
   const [manual, setManual] = useState<{ name: string; kcal: string; more: boolean; extra: Record<string, string> } | null>(null);
@@ -1256,6 +1258,123 @@ const Food = () => {
       toast("day report ready below, copy it from the box");
     }
   };
+  // ---------- week / month / overall report ----------
+  // the same idea over a stretch of days ending today: averages per logged day, a line per day, the foods eaten most
+  const buildPeriodReport = (kind: "week" | "month" | "overall") => {
+    const firstLogged = Object.keys(entriesByDay).sort()[0] ?? today;
+    const from = kind === "week" ? addDays(today, -6) : kind === "month" ? addDays(today, -29) : firstLogged;
+    const days: string[] = [];
+    for (let d = from; d <= today; d = addDays(d, 1)) days.push(d);
+    const logged = days.filter((d) => (entriesByDay[d]?.length ?? 0) > 0);
+    const n = logged.length;
+    const L: string[] = [];
+    const amt = (v: number, unit: string) => `${fmtAmount(v, unit)} ${unit}`;
+    const long = (d: string) => parseDay(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    const short = (d: string) => parseDay(d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    const title = kind === "week" ? "the last 7 days" : kind === "month" ? "the last 30 days" : "everything logged so far";
+    L.push(`Food diary report for ${title} (${long(from)} to ${long(today)})`);
+    L.push("");
+    L.push("About me");
+    L.push(`- ${settings.sex}, ${settings.age} years, ${settings.heightCm} cm, ${ACTIVITIES.find((a) => a.id === settings.activity)?.label ?? settings.activity} on an ordinary day`);
+    L.push(`- weight ${amt(currentKg, "kg")} (latest weigh-in), goal ${amt(settings.goalKg, "kg")}`);
+    L.push("");
+    L.push("Overview");
+    L.push(`- ${n} of ${days.length} days have food logged`);
+    if (n > 0) {
+      const avgKcal = logged.reduce((s, d) => s + kcalOf(d), 0) / n;
+      const avgGoal = logged.reduce((s, d) => s + goalOf(d), 0) / n;
+      L.push(`- average ${Math.round(avgKcal)} kcal a logged day, against an average goal of ${Math.round(avgGoal)} kcal (${Math.round((avgKcal / avgGoal) * 100)}%)`);
+      L.push(`- ${logged.filter((d) => ratioOf(d) >= GOAL_RATIO).length} days reached the calorie goal`);
+    }
+    L.push(`- maintenance ${energy.maintenance} kcal, resting ${energy.resting} kcal, before exercise`);
+    L.push(`- exercise on ${days.filter((d) => exerciseOf(d)).length} days, intense intellectual work on ${days.filter((d) => mindOf(d)).length} days`);
+    const periodWeights = weights.filter((w) => w.day! >= from && w.day! <= today);
+    if (periodWeights.length > 1) {
+      const a = periodWeights[0];
+      const b = periodWeights[periodWeights.length - 1];
+      const diff = b.data.kg - a.data.kg;
+      L.push(`- weight went from ${a.data.kg} kg (${short(a.day!)}) to ${b.data.kg} kg (${short(b.day!)}), ${diff >= 0 ? "+" : ""}${diff.toFixed(1)} kg over ${periodWeights.length} weigh-ins`);
+    } else if (periodWeights.length === 1) L.push(`- one weigh-in: ${periodWeights[0].data.kg} kg (${short(periodWeights[0].day!)})`);
+    else L.push("- no weigh-ins in this stretch");
+    if (n === 0) return L.join("\n");
+
+    L.push("");
+    L.push("Day by day (logged days)");
+    for (const d of logged) {
+      const x = exerciseOf(d);
+      const mods = [x && `${x.label} exercise`, mindOf(d) && "intense intellectual day"].filter(Boolean);
+      L.push(
+        `- ${short(d)}: ${Math.round(kcalOf(d))} / ${goalOf(d)} kcal (${Math.round(ratioOf(d) * 100)}%), ${Math.round(totalsByDay[d]?.protein ?? 0)} g protein${mods.length > 0 ? `, ${mods.join(", ")}` : ""}`,
+      );
+    }
+
+    // each day has its own targets: the calorie goal moves with exercise, and protein stays raised the day after it
+    const ctxOf = (d: string) => ({
+      kg: currentKg,
+      kcalGoal: goalOf(d),
+      sex: settings.sex,
+      age: settings.age,
+      exercised: !!exerciseOf(d) || !!exerciseOf(addDays(d, -1)),
+    });
+    for (const g of nutrientGroups) {
+      L.push("");
+      L.push(`${g.title[0].toUpperCase()}${g.title.slice(1)} (average a logged day / average daily target)`);
+      for (const nu of nutrients.filter((x) => x.group === g.id)) {
+        const v = logged.reduce((s, d) => s + (totalsByDay[d]?.[nu.key] ?? 0), 0) / n;
+        const t = logged.reduce((s, d) => s + nu.target(ctxOf(d)), 0) / n;
+        const supp = logged.filter((d) => suppOn(d, nu.key)).length;
+        L.push(
+          `- ${nu.label}: ${fmtAmount(v, nu.unit)} / ${amt(t, nu.unit)} (${t > 0 ? Math.round((v / t) * 100) : 0}%${nu.limit ? ", upper limit" : ""})${supp > 0 ? `, covered by a supplement on ${supp} ${supp === 1 ? "day" : "days"}` : ""}`,
+        );
+      }
+    }
+
+    const foods = new Map<string, { times: number; grams: number; kcal: number; manual: boolean }>();
+    const periodEntries = logged.flatMap((d) => entriesByDay[d]);
+    for (const e of periodEntries) {
+      const f = foods.get(e.data.name) ?? { times: 0, grams: 0, kcal: 0, manual: !!e.data.manual };
+      f.times++;
+      f.grams += e.data.grams;
+      f.kcal += ((e.data.per100.kcal ?? 0) * e.data.grams) / 100;
+      foods.set(e.data.name, f);
+    }
+    const ranked = [...foods.entries()].sort((a, b) => b[1].kcal - a[1].kcal);
+    L.push("");
+    L.push(`Foods by calories (top ${Math.min(20, ranked.length)} of ${ranked.length})`);
+    for (const [name, f] of ranked.slice(0, 20))
+      L.push(`- ${name}: ${f.times} ${f.times === 1 ? "time" : "times"}, ${f.manual ? "" : `${Math.round(f.grams)} g, `}${Math.round(f.kcal)} kcal in total`);
+
+    L.push("");
+    L.push("Supplements and meds");
+    if (items.length === 0) L.push("- none on my list");
+    for (const it of items) {
+      const taken = new Set(checks.filter((c) => c.data.item === it.data.name && c.day && c.day >= from && c.day <= today).map((c) => c.day)).size;
+      L.push(`- ${it.data.name}: taken on ${taken} of ${days.length} days`);
+    }
+
+    L.push("");
+    L.push("Notes");
+    L.push("- Averages are over the days with food logged, not every day in the stretch; a day logged only in part pulls them down.");
+    L.push("- Targets use my latest weight for every day. Protein is raised on exercise days and the day after.");
+    L.push("- Nutrient amounts come from food only; where a supplement covered one, the line says on how many days.");
+    const byHand = periodEntries.filter((e) => e.data.manual).length;
+    if (byHand > 0) L.push(`- ${byHand} of the ${periodEntries.length} food entries ${byHand === 1 ? "was" : "were"} typed in by hand and may be missing vitamins, minerals and amino acids, so those averages can read low.`);
+    const withAminos = periodEntries.filter((e) => hasAminos(e.data.per100)).length;
+    if (withAminos < periodEntries.length) L.push(`- Amino acid data exists for ${withAminos} of ${periodEntries.length} food entries.`);
+    L.push("- Niacin (B3) is in niacin equivalents: it includes what the body makes from tryptophan (1 mg per 60 mg).");
+    L.push("- Food values are from USDA FoodData Central; vitamin and mineral targets are US reference intakes, amino acid targets are WHO adult needs per kg.");
+    return L.join("\n");
+  };
+  const makePeriodReport = async (kind: "week" | "month" | "overall") => {
+    const text = buildPeriodReport(kind);
+    setPeriodReport({ kind, text });
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`${kind} report copied, paste it anywhere 🌱`);
+    } catch {
+      toast(`${kind} report ready below, copy it from the box`);
+    }
+  };
   const reportBox = (
     <div className="bubble bark p-5">
       <div className="flex items-end gap-3">
@@ -1366,6 +1485,35 @@ const Food = () => {
                 );
               })}
             </div>
+            <div className="flex flex-wrap items-center gap-2 mt-4">
+              <span className="text-xs soft font-bold mr-1">report 🌱</span>
+              {(
+                [
+                  ["week", "last 7 days"],
+                  ["month", "last 30 days"],
+                  ["overall", "everything logged"],
+                ] as const
+              ).map(([kind, hint]) => (
+                <button
+                  key={kind}
+                  onClick={() => makePeriodReport(kind)}
+                  title={hint}
+                  className={`pill px-4 py-1.5 text-sm font-bold ${periodReport?.kind === kind ? "on" : ""}`}
+                >
+                  {kind}
+                </button>
+              ))}
+            </div>
+            {periodReport && (
+              <textarea
+                readOnly
+                value={periodReport.text}
+                rows={10}
+                aria-label={`${periodReport.kind} report text`}
+                className="report mt-3"
+                onFocus={(e) => e.currentTarget.select()}
+              />
+            )}
           </div>
 
           <div className="bubble bark p-5">
