@@ -36,6 +36,7 @@ const getStatusColor = (status: string): string => {
     "in progress": "bg-amber-200 text-amber-800",
     active: "bg-green-200 text-green-800",
     complete: "bg-blue-200 text-blue-800",
+    done: "bg-emerald-200 text-emerald-800",
     "on hold": "bg-orange-200 text-orange-800",
     archived: "bg-stone-200 text-stone-800",
   };
@@ -113,7 +114,20 @@ export const ProjectsWindow = () => {
             ) : (
               filteredAndSortedProjects.map((project, index) => (
                 <tr key={index} className="border-b border-border/50 hover:bg-accent/10">
-                  <td className="py-2 px-2 font-medium">{project.Name}</td>
+                  <td className="py-2 px-2 font-medium">
+                    {project.Link ? (
+                      <a
+                        href={project.Link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary underline hover:opacity-80"
+                      >
+                        {project.Name}
+                      </a>
+                    ) : (
+                      project.Name
+                    )}
+                  </td>
                   <td className="py-2 px-2">{project.Description}</td>
                   <td className="py-2 px-2">
                     <span
