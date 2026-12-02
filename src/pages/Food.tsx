@@ -35,6 +35,11 @@ interface DayMods {
 // bars a supplement cannot stand in for
 const FOOD_ONLY = new Set(["kcal", "protein", "fat", "carbs", "fiber"]);
 
+// Ticking an omega-3 capsule on the vitamins list counts towards the omega-3 bar.
+// My fish oil's label gives 1440 mg EPA + 960 mg DHA per four capsules, so one capsule is 0.6 g of DHA + EPA;
+// a tick counts as one capsule.
+const OMEGA_CAPSULE = { match: /omega|fish oil|aceite de pescado/i, grams: 0.6 };
+
 type Totals = Record<string, number>;
 
 // ---------- dates (local time, YYYY-MM-DD) ----------
@@ -770,14 +775,17 @@ const Food = () => {
   const ctx = { kg: currentKg, kcalGoal: dayGoal, sex: settings.sex, age: settings.age, exercised: !!dayExercise || exercisedYesterday };
   // weekly nutrients add up the seven days ending on the day shown, against seven daily targets
   // (a past day whose bar was clicked as covered by a supplement adds one day's worth)
+  // (a day with an omega-3 capsule ticked on the vitamins list adds what the capsule holds)
   const suppOn = (d: string, key: string) => !!exerciseByDay[d]?.data.supp?.includes(key);
+  const capsulesOn = (d: string, key: string) =>
+    key === "omega3" ? new Set(checks.filter((c) => c.day === d && OMEGA_CAPSULE.match.test(c.data.item)).map((c) => c.data.item)).size * OMEGA_CAPSULE.grams : 0;
   const amountOf = (n: (typeof nutrients)[number]) =>
     n.weekly
       ? [0, 1, 2, 3, 4, 5, 6].reduce((s, i) => {
           const d = addDays(day, -i);
-          return s + (totalsByDay[d]?.[n.key] ?? 0) + (suppOn(d, n.key) ? n.target(ctx) : 0);
+          return s + (totalsByDay[d]?.[n.key] ?? 0) + (suppOn(d, n.key) ? n.target(ctx) : 0) + capsulesOn(d, n.key);
         }, 0)
-      : (totals[n.key] ?? 0);
+      : (totals[n.key] ?? 0) + capsulesOn(day, n.key);
   const targetOf = (n: (typeof nutrients)[number]) => n.target(ctx) * (n.weekly ? 7 : 1);
   // the five foods that gave the most of a nutrient on the day shown (over the same seven days for weekly ones),
   // the same food logged twice counted once, each with its share of everything the food gave
@@ -790,6 +798,8 @@ const Food = () => {
         const v = of(n.key) + (n.key === "b3" ? (of("tryptophan") * 1000) / 60 : 0);
         if (v > 0) by.set(e.data.name, (by.get(e.data.name) ?? 0) + v);
       }
+      const caps = capsulesOn(addDays(day, -i), n.key);
+      if (caps > 0) by.set("💊 omega-3 capsule", (by.get("💊 omega-3 capsule") ?? 0) + caps);
     }
     const sum = [...by.values()].reduce((a, b) => a + b, 0);
     return [...by.entries()]
@@ -1236,7 +1246,7 @@ const Food = () => {
     L.push("");
     L.push("Notes");
     if (exercisedYesterday) L.push("- The protein target is raised today because of yesterday's exercise.");
-    L.push("- Nutrient amounts come from food only; where a supplement covered one, the line says so.");
+    L.push("- Nutrient amounts come from food only, except omega-3 DHA + EPA, which also counts 0.6 g for each ticked omega-3 capsule; where a supplement covered one, the line says so.");
     const byHand = dayEntries.filter((e) => e.data.manual).length;
     if (byHand > 0) L.push(`- ${byHand} of the foods ${byHand === 1 ? "was" : "were"} typed in by hand and may be missing vitamins, minerals and amino acids, so those totals can read low.`);
     if (aminoCount < dayEntries.length) L.push(`- Amino acid data exists for ${aminoCount} of ${dayEntries.length} foods.`);
@@ -1320,7 +1330,7 @@ const Food = () => {
       L.push("");
       L.push(`${g.title[0].toUpperCase()}${g.title.slice(1)} (average a logged day / average daily target)`);
       for (const nu of nutrients.filter((x) => x.group === g.id)) {
-        const v = logged.reduce((s, d) => s + (totalsByDay[d]?.[nu.key] ?? 0), 0) / n;
+        const v = logged.reduce((s, d) => s + (totalsByDay[d]?.[nu.key] ?? 0) + capsulesOn(d, nu.key), 0) / n;
         const t = logged.reduce((s, d) => s + nu.target(ctxOf(d)), 0) / n;
         const supp = logged.filter((d) => suppOn(d, nu.key)).length;
         L.push(
@@ -1356,7 +1366,7 @@ const Food = () => {
     L.push("Notes");
     L.push("- Averages are over the days with food logged, not every day in the stretch; a day logged only in part pulls them down.");
     L.push("- Targets use my latest weight for every day. Protein is raised on exercise days and the day after.");
-    L.push("- Nutrient amounts come from food only; where a supplement covered one, the line says on how many days.");
+    L.push("- Nutrient amounts come from food only, except omega-3 DHA + EPA, which also counts 0.6 g for each ticked omega-3 capsule; where a supplement covered one, the line says on how many days.");
     const byHand = periodEntries.filter((e) => e.data.manual).length;
     if (byHand > 0) L.push(`- ${byHand} of the ${periodEntries.length} food entries ${byHand === 1 ? "was" : "were"} typed in by hand and may be missing vitamins, minerals and amino acids, so those averages can read low.`);
     const withAminos = periodEntries.filter((e) => hasAminos(e.data.per100)).length;
