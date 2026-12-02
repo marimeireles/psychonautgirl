@@ -204,6 +204,49 @@ export const myFoods: MyFood[] = [
       valine: 0.236,
     },
   },
+  {
+    name: "apple turnover",
+    aliases: ["turnover", "apple pastry", "apple puff", "chausson aux pommes"],
+    note:
+      "Not from a label: these are USDA's survey values for a generic fruit turnover (FNDDS, \"Turnover, fruit\"), per 100 g. " +
+      "A bakery or supermarket one can differ, mostly in fat and sugar, and in size: USDA counts one as 75 g, so weigh yours or check the pack. " +
+      "About 21 g of the carbs are sugars. No manganese, B5 or amino acids are listed there.",
+    defaultGrams: 75,
+    portions: [
+      { label: "1 turnover (75 g)", grams: 75 },
+      { label: "half (38 g)", grams: 38 },
+    ],
+    per100: {
+      kcal: 316,
+      protein: 3,
+      fat: 16.1,
+      carbs: 42.6,
+      fiber: 2.6,
+      omega3: 0,
+      ala: 0.568,
+      vitA: 5,
+      vitC: 1.3,
+      vitD: 0,
+      vitE: 1.72,
+      vitK: 4.1,
+      b1: 0.141,
+      b2: 0.106,
+      b3: 1.42,
+      b6: 0.03,
+      folate: 29,
+      b12: 0.08,
+      choline: 7.2,
+      calcium: 22,
+      iron: 1.22,
+      magnesium: 10,
+      phosphorus: 43,
+      potassium: 65,
+      zinc: 0.23,
+      copper: 0.047,
+      selenium: 2.4,
+      sodium: 333,
+    },
+  },
 ];
 
 // my foods whose name or aliases contain every word typed
