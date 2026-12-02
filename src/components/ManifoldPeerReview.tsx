@@ -244,6 +244,19 @@ export const ManifoldPeerReview = ({ on, onExit, textRef }: Props) => {
     };
   }, [on, comments, readSelection, textRef]);
 
+  // a click anywhere outside an open thread closes it (a comment being written stays, so nothing typed is lost);
+  // a click on another tinted passage still opens that one, as its thread is set just after this runs
+  const threadOpen = !!thread;
+  useEffect(() => {
+    if (!threadOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (boxRef.current?.contains(e.target as Node)) return;
+      setThread(null);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [threadOpen]);
+
   const post = async () => {
     if (!draft || !body.trim() || sending) return;
     setSending(true);
