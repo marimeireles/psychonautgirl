@@ -10,7 +10,7 @@ import { AboutWindow } from "@/components/windows/AboutWindow";
 import { GalleryWindow } from "@/components/windows/GalleryWindow";
 import { GuestbookWindow } from "@/components/windows/GuestbookWindow";
 import { BlogWindow } from "@/components/windows/BlogWindow";
-import { JobPopupWindow } from "@/components/windows/JobPopupWindow";
+// import { JobPopupWindow } from "@/components/windows/JobPopupWindow"; // job popup is off for now
 import { AcademicWorkWindow } from "@/components/windows/AcademicWorkWindow";
 import { FocusAreaWindow } from "@/components/windows/FocusAreaWindow";
 import { ProjectsWindow } from "@/components/windows/ProjectsWindow";
@@ -30,7 +30,7 @@ interface BlogWindow {
 
 const Index = () => {
   const [openWindows, setOpenWindows] = useState<Set<WindowType>>(() => {
-    const initial = new Set<WindowType>(["about", "jobPopup"]);
+    const initial = new Set<WindowType>(["about" /* , "jobPopup" */]);
     // dev convenience: ?open=guestbook opens a window on load
     if (import.meta.env.DEV && typeof window !== "undefined") {
       const want = new URLSearchParams(window.location.search).get("open") as WindowType | null;
@@ -332,6 +332,7 @@ const Index = () => {
         </Window>
       )}
 
+      {/* job popup (looking for Bay Area opportunities) is off for now
       {openWindows.has("jobPopup") && (
         <Window
           title="Looking for Opportunities!"
@@ -348,6 +349,7 @@ const Index = () => {
           <JobPopupWindow />
         </Window>
       )}
+      */}
 
       {openWindows.has("gallery") && (
         <Window
