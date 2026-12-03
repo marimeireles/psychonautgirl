@@ -74,6 +74,90 @@ const plantWord = (ratio: number) =>
   ratio <= 0 ? "a seed, waiting" : ratio < 0.35 ? "sprouting" : ratio < 0.7 ? "growing leaves" : ratio < GOAL_RATIO ? "almost a tree" : "a whole tree";
 
 const KEY_STORAGE = "food_key";
+
+// ---------- the party for a day with every bar filled ----------
+const FIREWORK_COLOURS = ["#ff8fab", "#ffd166", "#a3d977", "#7bdff2", "#cdb4db", "#ff9f6e", "#fff3b0"];
+// fireworks over the whole page for a few seconds; clicks pass straight through them
+const launchFireworks = () => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const canvas = document.createElement("canvas");
+  const g = canvas.getContext("2d");
+  if (!g) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = window.innerWidth, h = window.innerHeight;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.appendChild(canvas);
+  g.scale(dpr, dpr);
+  g.lineCap = "round";
+  interface Spark { x: number; y: number; vx: number; vy: number; age: number; life: number; colour: string; size: number }
+  let sparks: Spark[] = [];
+  const BURSTS = 11;
+  const times = Array.from({ length: BURSTS }, (_, i) => i * 260 + Math.random() * 160);
+  let fired = 0;
+  const burst = () => {
+    const x = w * (0.12 + Math.random() * 0.76), y = h * (0.12 + Math.random() * 0.42);
+    const colour = FIREWORK_COLOURS[Math.floor(Math.random() * FIREWORK_COLOURS.length)];
+    const second = FIREWORK_COLOURS[Math.floor(Math.random() * FIREWORK_COLOURS.length)];
+    const power = 3.2 + Math.random() * 2.6;
+    for (let i = 0; i < 80; i++) {
+      const a = Math.random() * Math.PI * 2, v = power * (0.25 + Math.random() * 0.75);
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: 900 + Math.random() * 700, colour: i % 4 === 0 ? second : colour, size: 1.6 + Math.random() * 1.8 });
+    }
+  };
+  const start = performance.now();
+  let last = start;
+  const frame = (now: number) => {
+    const dt = Math.min(40, now - last), k = dt / 16.7;
+    last = now;
+    while (fired < BURSTS && now - start >= times[fired]) {
+      burst();
+      fired++;
+    }
+    g.clearRect(0, 0, w, h);
+    for (const p of sparks) {
+      const px = p.x, py = p.y;
+      p.vx *= Math.pow(0.975, k);
+      p.vy = p.vy * Math.pow(0.975, k) + 0.055 * k;
+      p.x += p.vx * k;
+      p.y += p.vy * k;
+      p.age += dt;
+      g.globalAlpha = Math.max(0, 1 - p.age / p.life);
+      g.strokeStyle = p.colour;
+      g.lineWidth = p.size;
+      g.beginPath();
+      g.moveTo(px - p.vx * 1.5, py - p.vy * 1.5);
+      g.lineTo(p.x, p.y);
+      g.stroke();
+    }
+    sparks = sparks.filter((p) => p.age < p.life);
+    if (fired < BURSTS || sparks.length > 0) requestAnimationFrame(frame);
+    else canvas.remove();
+  };
+  requestAnimationFrame(frame);
+};
+// sets the fireworks off the first time a day is seen with every bar filled (once a day on this browser)
+const Celebrate = ({ day, on }: { day: string; on: boolean }) => {
+  useEffect(() => {
+    if (!on) return;
+    let seen: string[] = [];
+    try {
+      seen = JSON.parse(localStorage.getItem("food_celebrated") ?? "[]");
+    } catch {
+      /* private mode: it just celebrates again next time */
+    }
+    if (seen.includes(day)) return;
+    try {
+      localStorage.setItem("food_celebrated", JSON.stringify([...seen, day].slice(-90)));
+    } catch {
+      /* as above */
+    }
+    launchFireworks();
+  }, [day, on]);
+  return null;
+};
 const newId = () => crypto.randomUUID();
 
 const PageStyle = () => (
@@ -316,6 +400,10 @@ const Food = () => {
   const [diaryDay, setDiaryDay] = useState(today);
   const [calMonth, setCalMonth] = useState(today.slice(0, 7)); // YYYY-MM shown in the diary calendar
   const [group, setGroup] = useState<NutrientGroup>("macros");
+  // /food?party shows the fireworks without having to fill every bar
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("party")) launchFireworks();
+  }, []);
   const [showSettings, setShowSettings] = useState(false);
 
   // search
@@ -812,6 +900,15 @@ const Food = () => {
   // exercise is burnt on top of maintenance, so the pin moves with it
   const dayMaintenance = energy.maintenance + exerciseKcalOf(day);
   const atMaintenance = kcal >= dayMaintenance;
+  const daySupp = exerciseByDay[day]?.data.supp ?? [];
+  // every bar filled on the day shown: each target met (or covered by a supplement), calories from 95% like the tree,
+  // and nothing over its upper limit
+  const allFilled = nutrients.every((n) => {
+    const a = amountOf(n), t = targetOf(n);
+    if (n.limit) return a <= t;
+    if (n.key === "kcal") return ratio >= GOAL_RATIO;
+    return daySupp.includes(n.key) || a >= t * 0.995;
+  });
   const setMods = (next: DayMods) => {
     const existing = exerciseByDay[day];
     const data: DayMods = { ...(next.level ? { level: next.level } : {}), ...(next.mind ? { mind: true } : {}), ...(next.supp?.length ? { supp: next.supp } : {}) };
@@ -821,7 +918,6 @@ const Food = () => {
     else updateRow(existing.id, data);
   };
   const dayMind = mindOf(day);
-  const daySupp = exerciseByDay[day]?.data.supp ?? [];
   const setExercise = (level: ExerciseLevel) => setMods({ level: dayExercise?.level === level ? undefined : level, mind: dayMind, supp: daySupp });
   const toggleMind = () => setMods({ level: dayExercise?.level, mind: !dayMind, supp: daySupp });
   const toggleSupp = (key: string) =>
@@ -836,17 +932,24 @@ const Food = () => {
   const hero = (
     <div className="bubble p-5 flex flex-col sm:flex-row items-center gap-5">
       <Ring ratio={ratio} pin={dayMaintenance / dayGoal}>
-        <div className="text-5xl leading-none">{plantFor(ratio)}</div>
+        {allFilled ? (
+          <button type="button" onClick={launchFireworks} className="text-3xl leading-none tracking-tighter whitespace-nowrap" aria-label="a whole forest: play the fireworks again" title="play the fireworks again">
+            🌲🌳🌲
+          </button>
+        ) : (
+          <div className="text-5xl leading-none">{plantFor(ratio)}</div>
+        )}
+        <Celebrate day={day} on={allFilled} />
         <div className="text-xl font-bold leaf mt-1">{Math.round(kcal)}</div>
         <div className="text-[11px] soft font-bold">of {dayGoal} kcal</div>
       </Ring>
       <div className="flex-1 w-full space-y-3">
         <div>
           <div className="text-lg font-bold leaf">
-            {ratio >= GOAL_RATIO ? "goal reached 🌳" : kcal === 0 ? "plant today's seed" : `${left} kcal to go`}
+            {allFilled ? "everything filled 🎉" : ratio >= GOAL_RATIO ? "goal reached 🌳" : kcal === 0 ? "plant today's seed" : `${left} kcal to go`}
           </div>
           <div className="text-sm soft">
-            {prettyDay(day, today)}'s plant is {plantWord(ratio)}
+            {prettyDay(day, today)}'s plant is {allFilled ? "a whole forest" : plantWord(ratio)}
           </div>
         </div>
         <div className="flex flex-wrap gap-2 text-xs font-bold">
