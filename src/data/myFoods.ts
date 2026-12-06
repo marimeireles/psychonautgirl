@@ -247,6 +247,26 @@ export const myFoods: MyFood[] = [
       sodium: 333,
     },
   },
+  {
+    name: "sugar'd out protein + fibre oat bar",
+    aliases: ["sugard out", "sugar d out", "oat bar", "protein bar", "flapjack", "cookies and cream", "cookies & cream"],
+    note:
+      "Cookies & Cream, from the per-bar label as listed by Dolphin Fitness (62 g bar: 232 kcal, 11 g fat, 24 g carbs, 7.2 g fibre, 9 g protein), scaled to 100 g. " +
+      "Other listings give about 220 kcal and 7 g fat a bar, and the other flavours differ a little: check the pack. " +
+      "The label gives no vitamins, minerals or amino acids, so those are left out.",
+    defaultGrams: 62,
+    portions: [
+      { label: "1 bar", grams: 62 },
+      { label: "half a bar", grams: 31 },
+    ],
+    per100: {
+      kcal: 374,
+      protein: 14.5,
+      fat: 17.7,
+      carbs: 38.7,
+      fiber: 11.6,
+    },
+  },
 ];
 
 // my foods whose name or aliases contain every word typed
