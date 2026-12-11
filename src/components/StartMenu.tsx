@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { ChevronRight, FileText, Folder, Heart, ExternalLink } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { PixelEmoji, PixelSvg } from "./PixelEmoji";
 
 interface StartMenuProps {
   isOpen: boolean;
@@ -144,7 +145,7 @@ export const StartMenu = ({ isOpen, onClose, onOpenBlog, onOpenWindow }: StartMe
   );
   const sectionTitle = (title: string) => (
     <div className="px-3 py-1 text-xs font-bold text-muted-foreground flex items-center gap-1">
-      <Folder className="w-3 h-3" />
+      <PixelSvg size={12}><Folder className="w-3 h-3" /></PixelSvg>
       {title}
     </div>
   );
@@ -186,9 +187,9 @@ export const StartMenu = ({ isOpen, onClose, onOpenBlog, onOpenWindow }: StartMe
         {/* Programs Section with Submenu */}
         <div className="mb-1 relative group/programs">
           <button onClick={() => toggleFolder("programs")} className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-primary/20 active:bg-primary/30 text-left text-sm">
-            <Folder className="w-4 h-4" />
+            <PixelSvg size={16}><Folder className="w-4 h-4" /></PixelSvg>
             <span className="flex-1">Programs</span>
-            <ChevronRight className="w-3 h-3 text-muted-foreground" />
+            <PixelSvg size={12}><ChevronRight className="w-3 h-3 text-muted-foreground" /></PixelSvg>
           </button>
 
           <div className={submenuClass("programs", "w-48")}>
@@ -197,9 +198,9 @@ export const StartMenu = ({ isOpen, onClose, onOpenBlog, onOpenWindow }: StartMe
               {/* Interviews folder (third-level flyout) */}
               <div className="relative group/interviews">
                 <button onClick={() => toggleFolder("interviews")} className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-primary/20 active:bg-primary/30 text-left text-sm">
-                  <span className="text-base">📁</span>
+                  <PixelEmoji emoji="📁" size={16} />
                   <span className="flex-1">Interviews</span>
-                  <ChevronRight className="w-3 h-3 text-muted-foreground" />
+                  <PixelSvg size={12}><ChevronRight className="w-3 h-3 text-muted-foreground" /></PixelSvg>
                 </button>
                 <div className={submenuClass("interviews", "w-52")}>
                   <div className="p-1">{items(interviews)}</div>
@@ -214,9 +215,9 @@ export const StartMenu = ({ isOpen, onClose, onOpenBlog, onOpenWindow }: StartMe
         {/* Blogs Section with Submenu */}
         <div className="mb-1 relative group/blogs">
           <button onClick={() => toggleFolder("blogs")} className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-primary/20 active:bg-primary/30 text-left text-sm">
-            <Folder className="w-4 h-4" />
+            <PixelSvg size={16}><Folder className="w-4 h-4" /></PixelSvg>
             <span className="flex-1">Blogs</span>
-            <ChevronRight className="w-3 h-3 text-muted-foreground" />
+            <PixelSvg size={12}><ChevronRight className="w-3 h-3 text-muted-foreground" /></PixelSvg>
           </button>
 
           <div className={submenuClass("blogs", "w-56")}>
@@ -263,12 +264,12 @@ const MenuItem = ({ icon, text, onClick, showArrow = false, asLink = false, unde
         onClick={onClick}
         className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-primary/20 active:bg-primary/30 text-left text-sm"
       >
-        <span className="text-base">{icon}</span>
+        <PixelEmoji emoji={icon} size={16} />
         <span className="flex-1 min-w-0">
           <span className={`${underlined ? 'underline' : ''} ${asLink ? 'text-primary' : ''}`}>{text}</span>
           {tooltip && inlineTooltip && <span className="block text-xs text-muted-foreground">{tooltip}</span>}
         </span>
-        {showArrow && <ExternalLink className="w-3 h-3 text-muted-foreground" />}
+        {showArrow && <PixelSvg size={12}><ExternalLink className="w-3 h-3 text-muted-foreground" /></PixelSvg>}
       </button>
       {tooltip && !inlineTooltip && (
         <div

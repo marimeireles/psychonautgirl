@@ -1,3 +1,4 @@
+import { PixelSvg } from "@/components/PixelEmoji";
 import { Mail, Calendar, Sparkles } from "lucide-react";
 
 export const JobPopupWindow = () => {
@@ -6,11 +7,11 @@ export const JobPopupWindow = () => {
       {/* Header with sparkles */}
       <div className="text-center space-y-2">
         <div className="flex items-center justify-center gap-2">
-          <Sparkles className="w-5 h-5 text-pink-500" />
+          <PixelSvg size={20}><Sparkles className="w-5 h-5 text-pink-500" /></PixelSvg>
           <h2 className="text-xl font-bold text-primary">
             Looking for Opportunities!
           </h2>
-          <Sparkles className="w-5 h-5 text-pink-500" />
+          <PixelSvg size={20}><Sparkles className="w-5 h-5 text-pink-500" /></PixelSvg>
         </div>
       </div>
 
@@ -33,7 +34,7 @@ export const JobPopupWindow = () => {
           className="win95-border p-3 flex items-center justify-center gap-2 text-sm font-bold active:win95-border-inset transition-all hover:brightness-110"
           style={{ background: 'linear-gradient(90deg, hsl(180, 75%, 75%))' }}
         >
-          <Calendar className="w-4 h-4" />
+          <PixelSvg size={16}><Calendar className="w-4 h-4" /></PixelSvg>
           Schedule a Time
         </a>
         <a
@@ -41,7 +42,7 @@ export const JobPopupWindow = () => {
           className="win95-border p-3 flex items-center justify-center gap-2 text-sm font-bold active:win95-border-inset transition-all hover:brightness-110"
           style={{ background: 'linear-gradient(90deg,hsl(330, 75%, 75%))' }}
         >
-          <Mail className="w-4 h-4" />
+          <PixelSvg size={16}><Mail className="w-4 h-4" /></PixelSvg>
           Send me an Email
         </a>
       </div>

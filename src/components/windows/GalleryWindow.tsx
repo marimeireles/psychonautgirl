@@ -1,3 +1,4 @@
+import { PixelEmoji } from "@/components/PixelEmoji";
 export const GalleryWindow: React.FC = () => {
   const links = {
     behance: "https://www.behance.net/marianameireles",
@@ -39,7 +40,7 @@ export const GalleryWindow: React.FC = () => {
   return (
     <div className="space-y-3 overflow-y-auto h-full">
       <div className="win95-border bg-muted p-2 text-sm font-bold flex items-center justify-between">
-        <span>🎨 My Art Gallery</span>
+        <span><PixelEmoji emoji="🎨" size={16} inline /> My Art Gallery</span>
 {/*        <nav className="flex gap-3 text-xs font-normal">
           <a
             href={links.behance}

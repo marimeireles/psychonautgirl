@@ -1,3 +1,4 @@
+import { PixelEmoji } from "@/components/PixelEmoji";
 interface BlogWindowProps {
   blogName: string;
   onOpenAcademicWork?: () => void;
@@ -107,7 +108,9 @@ export const BlogWindow = ({ blogName, onOpenAcademicWork }: BlogWindowProps) =>
   return (
     <div className="flex flex-col h-full gap-3 overflow-y-auto">
       <div className="win95-border bg-gradient-to-r from-primary/10 to-accent/20 p-3 text-center flex-shrink-0">
-        <div className="text-3xl mb-2">{blog.emoji}</div>
+        <div className="mb-2 flex justify-center">
+          <PixelEmoji emoji={blog.emoji} size={32} />
+        </div>
         <h2 className="text-lg font-bold text-primary">{blogName}</h2>
       </div>
 

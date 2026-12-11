@@ -1,3 +1,4 @@
+import { PixelEmoji, PixelSvg } from "@/components/PixelEmoji";
 import { useState, useEffect, useRef } from "react";
 import { Send } from "lucide-react";
 import { toast } from "sonner";
@@ -182,7 +183,7 @@ export const ChatWindow = () => {
           <div className="text-center text-muted-foreground py-4">Loading messages...</div>
         ) : messages.length === 0 ? (
           <div className="text-center text-muted-foreground py-4">
-            No messages yet. Start the conversation! 💬
+            No messages yet. Start the conversation! <PixelEmoji emoji="💬" size={16} inline />
           </div>
         ) : (
           messages.map((msg) => (
@@ -206,7 +207,7 @@ export const ChatWindow = () => {
             onClick={() => insertEmote(emote)}
             className="win95-border bg-card hover:bg-muted-foreground/10 px-2 py-1 text-sm"
           >
-            {emote}
+            <PixelEmoji emoji={emote} size={16} />
           </button>
         ))}
       </div>
@@ -231,7 +232,7 @@ export const ChatWindow = () => {
           type="submit"
           className="win95-border bg-card hover:bg-muted px-3 py-1 active:win95-border-inset"
         >
-          <Send className="w-4 h-4" />
+          <PixelSvg size={16}><Send className="w-4 h-4" /></PixelSvg>
         </button>
         <button
           type="button"

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Activity, Sparkles, Volume2 } from "lucide-react";
+import { PixelEmoji, PixelSvg } from "./PixelEmoji";
 
 interface WindowInfo {
   id: string;
@@ -29,7 +30,7 @@ export const Taskbar = ({ onStartClick, windows = [], onWindowClick, onAnalytics
         onClick={onStartClick}
         className="win95-border bg-gradient-to-br from-primary/20 to-accent/30 hover:from-primary/30 hover:to-accent/40 px-3 py-1 font-bold text-sm active:win95-border-inset flex items-center gap-2"
       >
-        <Sparkles className="w-4 h-4 text-primary" />
+        <PixelSvg size={16}><Sparkles className="w-4 h-4 text-primary" /></PixelSvg>
         Start
       </button>
 
@@ -40,7 +41,7 @@ export const Taskbar = ({ onStartClick, windows = [], onWindowClick, onAnalytics
             onClick={() => onWindowClick?.(window.id)}
             className="win95-border bg-card hover:bg-muted px-2 py-1 text-sm active:win95-border-inset flex items-center gap-2 min-w-[120px] max-w-[150px]"
           >
-            <span>{window.icon}</span>
+            <PixelEmoji emoji={window.icon} size={16} />
             <span className="truncate">{window.title}</span>
           </button>
         ))}
@@ -50,22 +51,22 @@ export const Taskbar = ({ onStartClick, windows = [], onWindowClick, onAnalytics
         {onAnalyticsClick && (
           <button
             onClick={onAnalyticsClick}
-            className="win95-border bg-card hover:bg-muted p-1 active:win95-border-inset"
+            className="win95-border bg-card hover:bg-muted p-1 active:win95-border-inset flex items-center justify-center"
             title="Visitor analytics"
           >
-            <Activity className="w-4 h-4 text-primary" />
+            <PixelSvg size={16}><Activity className="w-4 h-4 text-primary" /></PixelSvg>
           </button>
         )}
         <a
           href="https://open.spotify.com/user/12162592549?si=1248bae490c74683"
           target="_blank"
           rel="noopener noreferrer"
-          className="win95-border bg-card hover:bg-muted p-1 active:win95-border-inset"
+          className="win95-border bg-card hover:bg-muted p-1 active:win95-border-inset flex items-center justify-center"
           title="Listen on Spotify"
         >
-          <Volume2 className="w-4 h-4 text-primary" />
+          <PixelSvg size={16}><Volume2 className="w-4 h-4 text-primary" /></PixelSvg>
         </a>
-        <div className="win95-border-inset bg-muted/60 backdrop-blur-sm px-3 py-1 text-sm font-mono min-w-[100px] text-center">
+        <div className="win95-border-inset bg-muted/60 backdrop-blur-sm px-3 py-1 text-sm min-w-[100px] text-center">
           {time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
         </div>
       </div>

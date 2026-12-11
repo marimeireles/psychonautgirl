@@ -97,9 +97,32 @@ All colors MUST be HSL.
   }
 }
 
+/* the desktop's font: VT323 (Open Font License), kept in public/fonts.
+   It draws small for its size, so size-adjust enlarges it wherever it is used. */
+@font-face {
+  font-family: 'VT323';
+  src: url('/fonts/vt323.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 135%;
+}
+
 @layer base {
   * {
     @apply border-border;
+  }
+
+  /* the desktop page: icons, taskbar, start menu, title bars and window text */
+  .desktop {
+    font-family: 'VT323', 'Courier New', monospace;
+    /* how solid the letters are: 100% = fully solid, lower lets the background show through */
+    --text-strength: 80%;
+  }
+  /* soften the letters only: each keeps its own colour, and icons, borders and backgrounds stay solid */
+  .desktop,
+  .desktop * {
+    -webkit-text-fill-color: color-mix(in srgb, currentColor var(--text-strength), transparent);
   }
 
   body {

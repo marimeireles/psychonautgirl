@@ -232,7 +232,7 @@ const Index = () => {
 
   return (
     <div
-      className="min-h-screen w-full relative overflow-hidden"
+      className="desktop min-h-screen w-full relative overflow-hidden"
       style={{ backgroundColor: '#f0e6ff' }}
     >
       <div className="hidden md:block">

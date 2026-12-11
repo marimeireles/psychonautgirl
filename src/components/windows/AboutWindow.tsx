@@ -1,3 +1,4 @@
+import { PixelSvg } from "@/components/PixelEmoji";
 import { Github, Linkedin, Mail, Video, FileText, Sparkles } from "lucide-react";
 
 export const AboutWindow = () => {
@@ -6,7 +7,7 @@ export const AboutWindow = () => {
       {/* Header */}
       <div className="bg-gradient-to-r from-primary/10 to-accent/10 p-6 win95-border-bottom">
         <div className="flex items-center gap-3">
-          <Sparkles className="w-8 h-8 text-primary" />
+          <PixelSvg size={32}><Sparkles className="w-8 h-8 text-primary" /></PixelSvg>
           <div>
             <h1 className="text-3xl font-bold text-primary">Mariana Meireles</h1>
           </div>
@@ -35,22 +36,22 @@ export const AboutWindow = () => {
           <div className="grid grid-cols-2 gap-3">
             <a href="https://github.com/marimeireles/" target="_blank" rel="noopener noreferrer"
                className="win95-border bg-card hover:bg-muted/50 p-3 flex items-center gap-3 text-sm transition-all duration-200">
-              <Github className="w-5 h-5" />
+              <PixelSvg size={20}><Github className="w-5 h-5" /></PixelSvg>
               GitHub
             </a>
             <a href="https://www.linkedin.com/in/mariana-meireles/" target="_blank" rel="noopener noreferrer"
                className="win95-border bg-card hover:bg-muted/50 p-3 flex items-center gap-3 text-sm transition-all duration-200">
-              <Linkedin className="w-5 h-5" />
+              <PixelSvg size={20}><Linkedin className="w-5 h-5" /></PixelSvg>
               LinkedIn
             </a>
             <a href="mailto:marianameireles@protonmail.com"
                className="win95-border bg-card hover:bg-muted/50 p-3 flex items-center gap-3 text-sm transition-all duration-200">
-              <Mail className="w-5 h-5" />
+              <PixelSvg size={20}><Mail className="w-5 h-5" /></PixelSvg>
               Email
             </a>
             <a href="https://calendar.app.google/TxR1iiyEriso6AqL9" target="_blank" rel="noopener noreferrer"
                className="win95-border bg-card hover:bg-muted/50 p-3 flex items-center gap-3 text-sm transition-all duration-200">
-              <Video className="w-5 h-5" />
+              <PixelSvg size={20}><Video className="w-5 h-5" /></PixelSvg>
               Book a Call
             </a>
           </div>
@@ -61,7 +62,7 @@ export const AboutWindow = () => {
           <div className="space-y-2">
             <a href="https://marimeireles.com/cv.pdf" target="_blank" rel="noopener noreferrer"
                className="win95-border bg-card hover:bg-muted/50 p-3 flex items-center gap-3 text-sm transition-all duration-200 inline-flex">
-              <FileText className="w-5 h-5" />
+              <PixelSvg size={20}><FileText className="w-5 h-5" /></PixelSvg>
               CV
             </a>
           </div>

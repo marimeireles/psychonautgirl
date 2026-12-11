@@ -1,3 +1,4 @@
+import { PixelSvg } from "@/components/PixelEmoji";
 import { useEffect, useRef, useState } from "react";
 import { Canvas as FabricCanvas, PencilBrush } from "fabric";
 import { Paintbrush, Eraser, Square, Circle, Trash2, Save } from "lucide-react";
@@ -71,14 +72,14 @@ export const PaintWindow = () => {
           className={`win95-border p-1.5 ${activeTool === "draw" ? "win95-border-inset bg-muted" : "bg-card hover:bg-muted"}`}
           title="Pencil"
         >
-          <Paintbrush className="w-4 h-4" />
+          <PixelSvg size={16}><Paintbrush className="w-4 h-4" /></PixelSvg>
         </button>
         <button
           onClick={() => setActiveTool("erase")}
           className={`win95-border p-1.5 ${activeTool === "erase" ? "win95-border-inset bg-muted" : "bg-card hover:bg-muted"}`}
           title="Eraser"
         >
-          <Eraser className="w-4 h-4" />
+          <PixelSvg size={16}><Eraser className="w-4 h-4" /></PixelSvg>
         </button>
         <div className="w-px h-6 bg-border mx-1" />
         <button
@@ -86,14 +87,14 @@ export const PaintWindow = () => {
           className="win95-border bg-card hover:bg-muted p-1.5"
           title="Clear"
         >
-          <Trash2 className="w-4 h-4" />
+          <PixelSvg size={16}><Trash2 className="w-4 h-4" /></PixelSvg>
         </button>
         <button
           onClick={handleSave}
           className="win95-border bg-card hover:bg-muted p-1.5"
           title="Save as PNG"
         >
-          <Save className="w-4 h-4" />
+          <PixelSvg size={16}><Save className="w-4 h-4" /></PixelSvg>
         </button>
         <div className="w-px h-6 bg-border mx-1" />
         {colors.map((color) => (

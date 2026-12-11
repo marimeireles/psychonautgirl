@@ -1,3 +1,4 @@
+import { PixelEmoji, PixelSvg } from "@/components/PixelEmoji";
 import { ExternalLink } from "lucide-react";
 import { getFocusArea, getCardsForFocusArea } from "@/data/focusAreas";
 import { GeneratedCardImage } from "@/components/GeneratedCardImage";
@@ -25,7 +26,7 @@ export const FocusAreaWindow = ({ focusAreaId }: FocusAreaWindowProps) => {
         style={{ background: `linear-gradient(135deg, ${area.color}22, ${area.color}08)` }}
       >
         <div className="flex items-center gap-3">
-          <span className="text-3xl">{area.icon}</span>
+          <PixelEmoji emoji={area.icon} size={32} />
           <h2 className="text-2xl font-bold" style={{ color: area.color }}>
             {area.name}
           </h2>
@@ -79,7 +80,7 @@ export const FocusAreaWindow = ({ focusAreaId }: FocusAreaWindowProps) => {
                             onTouchStart={(e) => e.stopPropagation()}
                           >
                             <span>{link.label}</span>
-                            <ExternalLink className="w-3 h-3 text-muted-foreground" />
+                            <PixelSvg size={12}><ExternalLink className="w-3 h-3 text-muted-foreground" /></PixelSvg>
                           </a>
                         ))}
                       </div>

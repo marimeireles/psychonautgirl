@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { PixelEmoji, PixelSvg } from "@/components/PixelEmoji";
 import { ExternalLink, GraduationCap } from "lucide-react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGoogleScholar, faOrcid, faDocker } from "@fortawesome/free-brands-svg-icons";
@@ -160,7 +161,9 @@ export const AcademicWorkWindow = ({ onOpenFocusArea }: AcademicWorkWindowProps 
           className="w-12 h-12 rounded-full flex items-center justify-center"
           style={{ backgroundColor: `${color}20` }}
         >
-          <FontAwesomeIcon icon={icon} className="text-2xl" style={{ color }} />
+          <PixelSvg size={24} grid={12}>
+            <FontAwesomeIcon icon={icon} className="text-2xl" style={{ color }} />
+          </PixelSvg>
         </div>
         <div>
           <div className="text-base font-semibold hover:text-primary transition-colors">
@@ -169,7 +172,7 @@ export const AcademicWorkWindow = ({ onOpenFocusArea }: AcademicWorkWindowProps 
           <div className="text-sm text-muted-foreground mt-1">{description}</div>
         </div>
       </div>
-      <ExternalLink className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+      <PixelSvg size={16}><ExternalLink className="w-4 h-4 text-muted-foreground flex-shrink-0" /></PixelSvg>
     </LinkCard>
   );
 
@@ -197,18 +200,16 @@ export const AcademicWorkWindow = ({ onOpenFocusArea }: AcademicWorkWindowProps 
         <img src={preview} alt={title} className="w-full h-full object-cover pointer-events-none" />
         {icon && (
           <div className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center shadow-lg">
-            <FontAwesomeIcon
-              icon={icon}
-              className="text-lg"
-              style={{ color: iconColor || "#6b5b95" }}
-            />
+            <PixelSvg size={20} grid={10}>
+              <FontAwesomeIcon icon={icon} className="text-lg" style={{ color: iconColor || "#6b5b95" }} />
+            </PixelSvg>
           </div>
         )}
       </div>
       <div className="pb-2 pt-1.5 px-2">
         <div className="text-sm font-semibold flex items-center justify-between">
           <span className="hover:text-primary transition-colors">{title}</span>
-          <ExternalLink className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+          <PixelSvg size={12}><ExternalLink className="w-3 h-3 text-muted-foreground flex-shrink-0" /></PixelSvg>
         </div>
         <div className="text-xs text-muted-foreground">{description}</div>
       </div>
@@ -220,7 +221,7 @@ export const AcademicWorkWindow = ({ onOpenFocusArea }: AcademicWorkWindowProps 
       {/* Header */}
       <div className="bg-gradient-to-r from-primary/10 to-accent/10 p-6 win95-border-bottom">
         <div className="flex items-center gap-3">
-          <GraduationCap className="w-8 h-8 text-primary" />
+          <PixelSvg size={32}><GraduationCap className="w-8 h-8 text-primary" /></PixelSvg>
           <div>
             <h1 className="text-3xl font-bold text-primary">Academic Work</h1>
             <p className="text-sm text-muted-foreground mt-1">
@@ -256,7 +257,7 @@ export const AcademicWorkWindow = ({ onOpenFocusArea }: AcademicWorkWindowProps 
                     className="w-12 h-12 rounded-full flex items-center justify-center text-2xl flex-shrink-0"
                     style={{ backgroundColor: `${area.color}20` }}
                   >
-                    {area.icon}
+                    <PixelEmoji emoji={area.icon} size={32} />
                   </div>
                   <div>
                     <div

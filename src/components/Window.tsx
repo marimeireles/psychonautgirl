@@ -1,5 +1,6 @@
 import { ReactNode, useState, useEffect, useRef } from 'react';
 import { Rnd } from 'react-rnd';
+import { PixelEmoji, PixelSvg } from './PixelEmoji';
 import { X, Minus, Square, Maximize2 } from 'lucide-react';
 
 interface WindowProps {
@@ -229,7 +230,7 @@ export const Window = ({
         {/* Title Bar */}
         <div className="window-title win95-title flex items-center justify-between px-1 py-1 cursor-move select-none">
           <div className="flex items-center gap-2 text-primary-foreground font-bold text-sm">
-            {icon && <span className="text-base">{icon}</span>}
+            {icon && <span className="text-base">{typeof icon === 'string' ? <PixelEmoji emoji={icon} size={16} /> : icon}</span>}
             <span>{title}</span>
           </div>
           <div className="flex gap-1">
@@ -238,21 +239,21 @@ export const Window = ({
               className="win95-border bg-card hover:bg-muted w-5 h-5 flex items-center justify-center active:win95-border-inset"
               title="Minimize"
             >
-              <Minus className="w-3 h-3" />
+              <PixelSvg size={12}><Minus className="w-3 h-3" /></PixelSvg>
             </button>
             <button
               onClick={handleMaximize}
               className="win95-border bg-card hover:bg-muted w-5 h-5 flex items-center justify-center active:win95-border-inset"
               title={isMaximized ? "Restore" : "Maximize"}
             >
-              <Square className="w-2.5 h-2.5" />
+              <PixelSvg size={10}><Square className="w-2.5 h-2.5" /></PixelSvg>
             </button>
             <button
               onClick={onClose}
               className="win95-border bg-card hover:bg-muted w-5 h-5 flex items-center justify-center active:win95-border-inset"
               title="Close"
             >
-              <X className="w-3 h-3" />
+              <PixelSvg size={12}><X className="w-3 h-3" /></PixelSvg>
             </button>
           </div>
         </div>
