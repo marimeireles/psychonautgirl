@@ -178,7 +178,7 @@ export const ChatWindow = () => {
   return (
     <div ref={rootRef} className="flex flex-col gap-2 h-full overflow-y-auto">
       {/* Messages Area */}
-      <div className="win95-border-inset bg-white flex-1 overflow-y-auto p-2 font-mono text-xs">
+      <div className="win95-border-inset bg-white flex-1 overflow-y-auto p-2 text-xs">
         {loading ? (
           <div className="text-center text-muted-foreground py-4">Loading messages...</div>
         ) : messages.length === 0 ? (
@@ -245,7 +245,7 @@ export const ChatWindow = () => {
       </form>
 
       {/* Status bar */}
-      <div className="win95-border-inset bg-muted px-2 py-0.5 flex items-center gap-3 text-xs font-mono select-none">
+      <div className="win95-border-inset bg-muted px-2 py-0.5 flex items-center gap-3 text-xs select-none">
         <span className="flex items-center gap-1">
           <span
             className={`inline-block w-2 h-2 rounded-full border border-black/40 ${
