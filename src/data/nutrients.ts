@@ -32,6 +32,8 @@ export interface NutrientDef {
   weekly?: boolean;
   // set on the nutrients that matter most for the brain (shown with a 🧠): what it does there, in a few words
   brain?: string;
+  // true = nice to have, with no official requirement: not needed for the "everything filled" forest
+  optional?: boolean;
 }
 
 const fixed = (n: number) => () => n;
@@ -64,6 +66,10 @@ export const nutrients: NutrientDef[] = [
   // DHA + EPA is counted by the week: a portion or two of oily fish covers it.
   { key: "omega3", label: "omega-3 DHA + EPA", unit: "g", group: "macros", ids: [1272, 1278], combine: "sum", target: fixed(0.25), weekly: true, brain: "DHA is a main building block of brain cell membranes" },
   { key: "ala", label: "omega-3 ALA", unit: "g", group: "macros", ids: [1404, 1270], target: (c) => (0.01 * c.kcalGoal) / 9 },
+  // creatine has no official requirement: the body makes about 1 g a day and meat and fish add about another.
+  // 3 g a day is the usual supplement dose (and the one EFSA's exercise claim is for). Muscle holds it for weeks, so it is weekly.
+  // No database lists it: meat and fish are estimated by name (see ./creatine.ts), everything else is zero.
+  { key: "creatine", label: "creatine", unit: "g", group: "macros", ids: [], target: fixed(3), weekly: true, optional: true, brain: "a backup energy store for brain cells; the evidence for thinking is modest" },
 
   // vitamins (A, D, E and B12 are stored for weeks to years, so they are counted by the week)
   { key: "vitA", label: "vitamin A", unit: "µg", group: "vitamins", ids: [1106], target: bySex(700, 900), weekly: true },

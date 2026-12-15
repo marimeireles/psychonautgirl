@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { Check, ChevronLeft, ChevronRight, Search, Settings, X } from "lucide-react";
 import { NUTRIENTS_VERSION, nutrients, nutrientGroups, fmtAmount, hasAminos, type NutrientGroup, type Per100 } from "@/data/nutrients";
 import { estimateIodine } from "@/data/iodine";
+import { estimateCreatine } from "@/data/creatine";
+import { supplementDose } from "@/data/supplements";
 import { DISH_GAP_KEYS, estimateFromIngredients, fetchNutrients, parseQuery, searchFoods, usingDemoKey, type FoodHit } from "@/lib/foodApi";
 import { matchMyFoods, myFoods } from "@/data/myFoods";
 import { ACTIVITIES, EXERCISE, MAX_PACE_KG, MIND_KCAL, computeEnergy, type ExerciseLevel, type Profile } from "@/data/energy";
@@ -36,10 +38,8 @@ interface DayMods {
 // bars a supplement cannot stand in for
 const FOOD_ONLY = new Set(["kcal", "protein", "fat", "carbs", "fiber"]);
 
-// Ticking an omega-3 capsule on the vitamins list counts towards the omega-3 bar.
-// My fish oil's label gives 1440 mg EPA + 960 mg DHA per four capsules, so one capsule is 0.6 g of DHA + EPA;
-// a tick counts as one capsule.
-const OMEGA_CAPSULE = { match: /omega|fish oil|aceite de pescado/i, grams: 0.6 };
+// Ticking a supplement on the vitamins list counts towards its bar when the item's name says what it is and how much
+// ("vitamin c 1000 mg"): see src/data/supplements.ts. A fish oil capsule counts as 0.6 g of DHA + EPA.
 
 type Totals = Record<string, number>;
 
@@ -676,12 +676,16 @@ const Food = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entries]);
 
-  // Iodine: the database has it for very few foods, so the usual sources get a rough figure from their name.
+  // Iodine and creatine: the database has them for few or no foods, so the usual sources get a rough figure from their name.
   useEffect(() => {
     for (const e of entries) {
-      if (!e.data.fdcId || e.data.manual || e.data.per100.iodine !== undefined) continue;
-      const iodine = estimateIodine(e.data.name);
-      if (iodine !== undefined) updateRow(e.id, { ...e.data, per100: { ...e.data.per100, iodine } });
+      if (!e.data.fdcId || e.data.manual) continue;
+      const add: Per100 = {};
+      const iodine = e.data.per100.iodine === undefined ? estimateIodine(e.data.name) : undefined;
+      const creatine = e.data.per100.creatine === undefined ? estimateCreatine(e.data.name) : undefined;
+      if (iodine !== undefined) add.iodine = iodine;
+      if (creatine !== undefined) add.creatine = creatine;
+      if (Object.keys(add).length > 0) updateRow(e.id, { ...e.data, per100: { ...e.data.per100, ...add } });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entries]);
@@ -884,10 +888,16 @@ const Food = () => {
   const ctx = { kg: currentKg, kcalGoal: dayGoal, sex: settings.sex, age: settings.age, exercised: !!dayExercise || exercisedYesterday };
   // weekly nutrients add up the seven days ending on the day shown, against seven daily targets
   // (a past day whose bar was clicked as covered by a supplement adds one day's worth)
-  // (a day with an omega-3 capsule ticked on the vitamins list adds what the capsule holds)
+  // (a day with a supplement ticked on the vitamins list adds what its name says it holds)
   const suppOn = (d: string, key: string) => !!exerciseByDay[d]?.data.supp?.includes(key);
-  const capsulesOn = (d: string, key: string) =>
-    key === "omega3" ? new Set(checks.filter((c) => c.day === d && OMEGA_CAPSULE.match.test(c.data.item)).map((c) => c.data.item)).size * OMEGA_CAPSULE.grams : 0;
+  const capsulesOn = (d: string, key: string) => {
+    let sum = 0;
+    for (const item of new Set(checks.filter((c) => c.day === d).map((c) => c.data.item))) {
+      const dose = supplementDose(item);
+      if (dose?.key === key) sum += dose.amount;
+    }
+    return sum;
+  };
   const amountOf = (n: (typeof nutrients)[number]) =>
     n.weekly
       ? [0, 1, 2, 3, 4, 5, 6].reduce((s, i) => {
@@ -908,7 +918,7 @@ const Food = () => {
         if (v > 0) by.set(e.data.name, (by.get(e.data.name) ?? 0) + v);
       }
       const caps = capsulesOn(addDays(day, -i), n.key);
-      if (caps > 0) by.set("💊 omega-3 capsule", (by.get("💊 omega-3 capsule") ?? 0) + caps);
+      if (caps > 0) by.set("💊 supplements", (by.get("💊 supplements") ?? 0) + caps);
     }
     const sum = [...by.values()].reduce((a, b) => a + b, 0);
     return [...by.entries()]
@@ -927,6 +937,7 @@ const Food = () => {
   const allFilled = nutrients.every((n) => {
     const a = amountOf(n), t = targetOf(n);
     if (n.limit) return a <= t;
+    if (n.optional) return true;
     if (n.key === "kcal") return ratio >= GOAL_RATIO;
     return daySupp.includes(n.key) || a >= t * 0.995;
   });
@@ -1239,7 +1250,7 @@ const Food = () => {
   const medsBox = (
     <div className="bubble bark p-5">
       <h2 className="text-base font-bold barkc mb-1">vitamins &amp; meds 💊</h2>
-      <div className="text-xs soft mb-3">ticked ones are saved in {prettyDay(day, today)}'s diary</div>
+      <div className="text-xs soft mb-3">ticked ones are saved in {prettyDay(day, today)}'s diary. Put the dose in the name ("vitamin c 1000 mg") and a tick counts towards its bar.</div>
       <ul className="space-y-2">
         {items.map((it) => {
           const on = checkedToday.has(it.data.name);
@@ -1248,7 +1259,20 @@ const Food = () => {
               <button onClick={() => toggleCheck(it.data.name)} className={`check ${on ? "on" : ""}`} role="checkbox" aria-checked={on} aria-label={it.data.name}>
                 {on && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
               </button>
-              <span className={`flex-1 text-sm font-bold min-w-0 break-words ${on ? "line-through soft" : ""}`}>{it.data.name}</span>
+              <span className={`flex-1 text-sm font-bold min-w-0 break-words ${on ? "line-through soft" : ""}`}>
+                {it.data.name}
+                {(() => {
+                  const dose = supplementDose(it.data.name);
+                  const n = dose && nutrients.find((x) => x.key === dose.key);
+                  if (!dose || !n) return null;
+                  return (
+                    <span className="block text-[11px] soft font-semibold no-underline" style={{ textDecoration: "none" }}>
+                      counts {fmtAmount(dose.amount, n.unit)} {n.unit} {n.label}
+                      {Math.abs(dose.amount - dose.label) > 1e-9 && ` (of ${fmtAmount(dose.label, n.unit)} on the label)`}
+                    </span>
+                  );
+                })()}
+              </span>
               <button
                 onClick={() => removeRow(it.id)}
                 aria-label={`remove ${it.data.name} from the list`}
@@ -1265,7 +1289,7 @@ const Food = () => {
           value={newItem}
           onChange={(e) => setNewItem(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && addItem()}
-          placeholder="add one… vitamin d"
+          placeholder="add one… vitamin d 2000 iu"
           aria-label="add a vitamin or medicine"
           className="flex-1 text-sm"
         />
@@ -1371,7 +1395,7 @@ const Food = () => {
     L.push("");
     L.push("Notes");
     if (exercisedYesterday) L.push("- The protein target is raised today because of yesterday's exercise.");
-    L.push("- Nutrient amounts come from food only, except omega-3 DHA + EPA, which also counts 0.6 g for each ticked omega-3 capsule; where a supplement covered one, the line says so.");
+    L.push("- Nutrient amounts come from food, plus ticked supplements whose name gives a dose (large doses are counted at what is likely absorbed; a fish oil capsule counts as 0.6 g); where a supplement covered one, the line says so.");
     const byHand = dayEntries.filter((e) => e.data.manual).length;
     if (byHand > 0) L.push(`- ${byHand} of the foods ${byHand === 1 ? "was" : "were"} typed in by hand and may be missing vitamins, minerals and amino acids, so those totals can read low.`);
     if (aminoCount < dayEntries.length) L.push(`- Amino acid data exists for ${aminoCount} of ${dayEntries.length} foods.`);
@@ -1491,7 +1515,7 @@ const Food = () => {
     L.push("Notes");
     L.push("- Averages are over the days with food logged, not every day in the stretch; a day logged only in part pulls them down.");
     L.push("- Targets use my latest weight for every day. Protein is raised on exercise days and the day after.");
-    L.push("- Nutrient amounts come from food only, except omega-3 DHA + EPA, which also counts 0.6 g for each ticked omega-3 capsule; where a supplement covered one, the line says on how many days.");
+    L.push("- Nutrient amounts come from food, plus ticked supplements whose name gives a dose (large doses are counted at what is likely absorbed; a fish oil capsule counts as 0.6 g); where a supplement covered one, the line says on how many days.");
     const byHand = periodEntries.filter((e) => e.data.manual).length;
     if (byHand > 0) L.push(`- ${byHand} of the ${periodEntries.length} food entries ${byHand === 1 ? "was" : "were"} typed in by hand and may be missing vitamins, minerals and amino acids, so those averages can read low.`);
     const withAminos = periodEntries.filter((e) => hasAminos(e.data.per100)).length;
