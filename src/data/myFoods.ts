@@ -155,7 +155,8 @@ export const myFoods: MyFood[] = [
     note:
       "From the carton label, which is per 100 ml: enter millilitres in the grams box (100 g here means 100 ml). " +
       "Energy, fat, carbs (all sugars), protein, sodium (0.1 g salt), B12, calcium and potassium are the label's. " +
-      "Everything else is an estimate from USDA 2% milk without added vitamins A and D (UK milk is not fortified): the other vitamins and minerals as listed there, amino acids scaled to the label's protein.",
+      "Everything else is an estimate from USDA 2% milk without added vitamins A and D (UK milk is not fortified): the other vitamins and minerals as listed there, amino acids scaled to the label's protein. " +
+      "Iodine is a typical figure for UK milk (about 30 µg per 100 ml; it runs higher in winter than summer).",
     defaultGrams: 200,
     portions: [
       { label: "glass (200 ml)", grams: 200 },
@@ -170,6 +171,7 @@ export const myFoods: MyFood[] = [
       fiber: 0,
       sodium: 40,
       b12: 0.3,
+      iodine: 30,
       calcium: 124,
       potassium: 161,
       omega3: 0,
@@ -274,7 +276,8 @@ export const myFoods: MyFood[] = [
       "From the pot label, per 100 g: energy, fat (5.1 g of it saturated), carbs (all sugars), fibre, protein and sodium (0.09 g salt) are the label's. " +
       "Live cultures: Bifidobacterium, Lactobacillus bulgaricus, Streptococcus thermophilus. " +
       "Everything else is an estimate from USDA plain whole milk yogurt: minerals, B vitamins, vitamin C and amino acids scaled to the label's protein (3.9 g against 3.5 g), " +
-      "vitamins A, D, E, K and ALA scaled to its fat (7.5 g against 3.3 g), as they travel with the milk fat. No DHA or EPA.",
+      "vitamins A, D, E, K and ALA scaled to its fat (7.5 g against 3.3 g), as they travel with the milk fat. " +
+      "Iodine is a typical figure for UK plain yogurt (roughly 35 to 60 µg per 100 g). No DHA or EPA.",
     defaultGrams: 125,
     portions: [
       { label: "quarter pot (125 g)", grams: 125 },
@@ -311,6 +314,7 @@ export const myFoods: MyFood[] = [
       copper: 0.01,
       manganese: 0.004,
       selenium: 2.5,
+      iodine: 50,
       histidine: 0.097,
       isoleucine: 0.212,
       leucine: 0.393,
@@ -331,6 +335,7 @@ export const myFoods: MyFood[] = [
       "Everything else is an estimate from USDA milk, guessing it is skimmed milk with extra milk protein: amino acids scaled to the label's protein; " +
       "phosphorus, zinc and B12 scaled like the calcium (1.9 times milk), as they sit with the protein; selenium scaled to protein; " +
       "potassium, magnesium and the other B vitamins only a little above plain milk; vitamins A, E, K and ALA scaled down to its 0.5 g fat. " +
+      "Iodine is taken as the same as plain milk (about 30 µg per 100 ml), since it stays in the watery part. " +
       "The bottle lists no added vitamins. No DHA or EPA.",
     defaultGrams: 330,
     portions: [
@@ -368,6 +373,7 @@ export const myFoods: MyFood[] = [
       copper: 0.01,
       manganese: 0.004,
       selenium: 7,
+      iodine: 30,
       histidine: 0.236,
       isoleucine: 0.405,
       leucine: 0.739,

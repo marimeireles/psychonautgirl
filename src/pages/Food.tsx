@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Check, ChevronLeft, ChevronRight, Search, Settings, X } from "lucide-react";
 import { NUTRIENTS_VERSION, nutrients, nutrientGroups, fmtAmount, hasAminos, type NutrientGroup, type Per100 } from "@/data/nutrients";
+import { estimateIodine } from "@/data/iodine";
 import { DISH_GAP_KEYS, estimateFromIngredients, fetchNutrients, parseQuery, searchFoods, usingDemoKey, type FoodHit } from "@/lib/foodApi";
 import { matchMyFoods, myFoods } from "@/data/myFoods";
 import { ACTIVITIES, EXERCISE, MAX_PACE_KG, MIND_KCAL, computeEnergy, type ExerciseLevel, type Profile } from "@/data/energy";
@@ -312,7 +313,9 @@ const NutrientBar = ({
   onToggle,
   top,
   topNote,
+  brain,
 }: {
+  brain?: string; // why it matters for the brain, when it is one of those
   label: string;
   amount: number;
   target: number;
@@ -328,7 +331,14 @@ const NutrientBar = ({
   const body = (
     <>
       <div className="flex items-baseline justify-between gap-2 text-xs font-bold">
-        <span>{label}</span>
+        <span>
+          {label}
+          {brain && (
+            <span className="ml-1" title={`brain: ${brain}`} role="img" aria-label="important for the brain">
+              🧠
+            </span>
+          )}
+        </span>
         <span className="soft font-semibold whitespace-nowrap">
           {supp && "💊 supplement · "}
           {fmtAmount(amount, unit)} / {limit ? "max " : ""}
@@ -347,6 +357,7 @@ const NutrientBar = ({
         top foods for {label}
         {topNote && <span className="soft font-semibold"> · {topNote}</span>}
       </div>
+      {brain && <div className="soft font-semibold mb-1">🧠 {brain}</div>}
       {top.length === 0 ? (
         <div className="soft font-semibold">nothing logged has any yet</div>
       ) : (
@@ -662,6 +673,16 @@ const Food = () => {
         /* offline or rate limited: they get another go next visit */
       }
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entries]);
+
+  // Iodine: the database has it for very few foods, so the usual sources get a rough figure from their name.
+  useEffect(() => {
+    for (const e of entries) {
+      if (!e.data.fdcId || e.data.manual || e.data.per100.iodine !== undefined) continue;
+      const iodine = estimateIodine(e.data.name);
+      if (iodine !== undefined) updateRow(e.id, { ...e.data, per100: { ...e.data.per100, iodine } });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entries]);
 
@@ -1208,6 +1229,7 @@ const Food = () => {
               onToggle={n.limit || FOOD_ONLY.has(n.key) ? undefined : () => toggleSupp(n.key)}
               top={topFoodsOf(n)}
               topNote={n.weekly ? undefined : prettyDay(day, today)}
+              brain={n.brain}
             />
           ))}
       </div>
@@ -1356,7 +1378,7 @@ const Food = () => {
     if (aminoEstCount > 0) L.push(`- Amino acids for ${aminoEstCount} mixed ${aminoEstCount === 1 ? "dish are" : "dishes are"} estimated from ingredients.`);
     if (gapEstCount > 0) L.push(`- B5 and manganese for ${gapEstCount} of the foods are estimated from ingredients (the database does not list them for prepared foods).`);
     if (totals.tryptophan) L.push("- Niacin (B3) is in niacin equivalents: it includes what the body makes from tryptophan (1 mg per 60 mg).");
-    L.push("- Food values are from USDA FoodData Central; vitamin and mineral targets are US reference intakes, amino acid targets are WHO adult needs per kg.");
+    L.push("- Food values are from USDA FoodData Central; vitamin and mineral targets are US and European reference intakes, iodine is mostly estimated by food type, amino acid targets are WHO adult needs per kg.");
     return L.join("\n");
   };
   const makeReport = async () => {
@@ -1475,7 +1497,7 @@ const Food = () => {
     const withAminos = periodEntries.filter((e) => hasAminos(e.data.per100)).length;
     if (withAminos < periodEntries.length) L.push(`- Amino acid data exists for ${withAminos} of ${periodEntries.length} food entries.`);
     L.push("- Niacin (B3) is in niacin equivalents: it includes what the body makes from tryptophan (1 mg per 60 mg).");
-    L.push("- Food values are from USDA FoodData Central; vitamin and mineral targets are US reference intakes, amino acid targets are WHO adult needs per kg.");
+    L.push("- Food values are from USDA FoodData Central; vitamin and mineral targets are US and European reference intakes, iodine is mostly estimated by food type, amino acid targets are WHO adult needs per kg.");
     return L.join("\n");
   };
   const makePeriodReport = async (kind: "week" | "month" | "overall") => {
@@ -1520,7 +1542,8 @@ const Food = () => {
     const monthDays = cells.filter((d): d is string => !!d && d <= today);
     const monthGoalDays = monthDays.filter((d) => ratioOf(d) >= GOAL_RATIO).length;
     const monthLogged = monthDays.filter((d) => kcalOf(d) > 0).length;
-    const last7 = Array.from({ length: 7 }, (_, i) => addDays(today, -i)).filter((d) => kcalOf(d) > 0);
+    // the week ending on the day picked in the calendar, counting only the days that have something logged
+    const last7 = Array.from({ length: 7 }, (_, i) => addDays(diaryDay, -i)).filter((d) => kcalOf(d) > 0);
     const last30 = Array.from({ length: 30 }, (_, i) => addDays(today, -i));
     const avg = (key: string) => (last7.length ? last7.reduce((s, d) => s + (totalsByDay[d]?.[key] ?? 0), 0) / last7.length : 0);
     const goalDays = last30.filter((d) => ratioOf(d) >= GOAL_RATIO).length;
@@ -1542,9 +1565,9 @@ const Food = () => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
               { v: `${streak}`, l: "day streak 🍄" },
-              { v: `${Math.round(avg("kcal"))}`, l: "avg kcal, last 7 days" },
+              { v: `${Math.round(avg("kcal"))}`, l: `avg kcal, week to ${prettyDay(diaryDay, today)}` },
               { v: `${goalDays}/30`, l: "days at goal 🌳" },
-              { v: `${Math.round(avg("protein"))} g`, l: "avg protein" },
+              { v: `${Math.round(avg("protein"))} g`, l: `avg protein, ${last7.length} of 7 days logged` },
             ].map((s) => (
               <div key={s.l} className="bubble p-4 text-center">
                 <div className="text-2xl font-bold leaf">{s.v}</div>
