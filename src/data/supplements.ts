@@ -1,7 +1,7 @@
 // What a ticked item on the vitamins & meds list adds to the nutrient bars.
 // The item's own name says what it is and how much: "vitamin c 1000 mg", "d3 2000 iu",
 // "magnesium citrate 500mg", "b12 1000 mcg". No dose in the name = nothing is counted
-// (except fish oil and creatine, which have a usual dose).
+// (except fish oil and creatine, which have a usual dose, and a "b complex", which counts as the tablet listed below).
 //
 // Food and supplements are counted differently:
 //   food         in full. The targets are written as amounts eaten and already allow for how much of a
@@ -65,7 +65,32 @@ const absorbed = (key: string, dose: number, name: string): number => {
   return dose;
 };
 
-export const supplementDose = (itemName: string): SupplementDose | undefined => {
+// Tablets that hold several nutrients at once, by what their label gives per tablet (in each nutrient's unit).
+// B complex: thiamin 25 mg, riboflavin 20 mg, niacin 100 mg, B6 10 mg, folic acid 400 µg, B12 250 µg,
+// pantothenic acid 60 mg, choline 50 mg (plus biotin and inositol, which have no bar).
+const blends: { match: RegExp; holds: Record<string, number> }[] = [
+  {
+    match: /\bb[\s-]?complex|complejo b|\bb[\s-]?(50|100)\b/,
+    holds: { b1: 25, b2: 20, b3: 100, b6: 10, folate: 400, b12: 250, b5: 60, choline: 50 },
+  },
+];
+
+// everything a ticked item adds: one nutrient for most, several for a blend
+export const supplementDoses = (itemName: string): SupplementDose[] => {
+  const name = itemName.toLowerCase();
+  const blend = blends.find((b) => b.match.test(name));
+  if (blend)
+    return Object.entries(blend.holds).map(([key, label]) => ({
+      key,
+      label,
+      // the folate in a tablet is folic acid
+      amount: key === "folate" ? label * 1.7 : absorbed(key, label, name),
+    }));
+  const one = supplementDose(itemName);
+  return one ? [one] : [];
+};
+
+const supplementDose = (itemName: string): SupplementDose | undefined => {
   const name = itemName.toLowerCase();
   const rule = rules.find((r) => r.match.test(name));
   if (!rule) return undefined;

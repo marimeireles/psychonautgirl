@@ -5,7 +5,7 @@ import { Check, ChevronLeft, ChevronRight, Search, Settings, X } from "lucide-re
 import { NUTRIENTS_VERSION, nutrients, nutrientGroups, fmtAmount, hasAminos, type NutrientGroup, type Per100 } from "@/data/nutrients";
 import { estimateIodine } from "@/data/iodine";
 import { estimateCreatine } from "@/data/creatine";
-import { supplementDose } from "@/data/supplements";
+import { supplementDoses } from "@/data/supplements";
 import { DISH_GAP_KEYS, estimateFromIngredients, fetchNutrients, parseQuery, searchFoods, usingDemoKey, type FoodHit } from "@/lib/foodApi";
 import { matchMyFoods, myFoods } from "@/data/myFoods";
 import { ACTIVITIES, EXERCISE, MAX_PACE_KG, MIND_KCAL, computeEnergy, type ExerciseLevel, type Profile } from "@/data/energy";
@@ -893,8 +893,7 @@ const Food = () => {
   const capsulesOn = (d: string, key: string) => {
     let sum = 0;
     for (const item of new Set(checks.filter((c) => c.day === d).map((c) => c.data.item))) {
-      const dose = supplementDose(item);
-      if (dose?.key === key) sum += dose.amount;
+      for (const dose of supplementDoses(item)) if (dose.key === key) sum += dose.amount;
     }
     return sum;
   };
@@ -1262,13 +1261,16 @@ const Food = () => {
               <span className={`flex-1 text-sm font-bold min-w-0 break-words ${on ? "line-through soft" : ""}`}>
                 {it.data.name}
                 {(() => {
-                  const dose = supplementDose(it.data.name);
-                  const n = dose && nutrients.find((x) => x.key === dose.key);
-                  if (!dose || !n) return null;
+                  const parts = supplementDoses(it.data.name).flatMap((dose) => {
+                    const n = nutrients.find((x) => x.key === dose.key);
+                    if (!n) return [];
+                    const of = Math.abs(dose.amount - dose.label) > 1e-9 ? ` (of ${fmtAmount(dose.label, n.unit)} on the label)` : "";
+                    return [`${fmtAmount(dose.amount, n.unit)} ${n.unit} ${n.label}${of}`];
+                  });
+                  if (parts.length === 0) return null;
                   return (
-                    <span className="block text-[11px] soft font-semibold no-underline" style={{ textDecoration: "none" }}>
-                      counts {fmtAmount(dose.amount, n.unit)} {n.unit} {n.label}
-                      {Math.abs(dose.amount - dose.label) > 1e-9 && ` (of ${fmtAmount(dose.label, n.unit)} on the label)`}
+                    <span className="block text-[11px] soft font-semibold" style={{ textDecoration: "none" }}>
+                      counts {parts.join(", ")}
                     </span>
                   );
                 })()}
