@@ -1248,8 +1248,7 @@ const Food = () => {
 
   const medsBox = (
     <div className="bubble bark p-5">
-      <h2 className="text-base font-bold barkc mb-1">vitamins &amp; meds 💊</h2>
-      <div className="text-xs soft mb-3">ticked ones are saved in {prettyDay(day, today)}'s diary. Put the dose in the name ("vitamin c 1000 mg") and a tick counts towards its bar.</div>
+      <h2 className="text-base font-bold barkc mb-3">vitamins &amp; meds 💊</h2>
       <ul className="space-y-2">
         {items.map((it) => {
           const on = checkedToday.has(it.data.name);
