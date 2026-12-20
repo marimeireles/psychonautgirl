@@ -553,6 +553,62 @@ export const myFoods: MyFood[] = [
       valine: 0.49,
     },
   },
+  {
+    name: "soy chicken",
+    aliases: ["garden gourmet", "vegetarian chicken", "veggie chicken", "soya chicken", "soja", "meat free chicken", "chicken style pieces"],
+    note:
+      "Garden Gourmet vegetarian pieces (soy protein 11.8%, egg white, wheat protein 3.7%), from the pack label per 100 g: energy, fat (0.5 g saturated), " +
+      "carbs (2.7 g sugars), fibre, protein and sodium (1.3 g salt) are the label's. A portion is 75 g and the pack holds two. " +
+      "Everything else is an estimate from the ingredients: amino acids from about 9.5 g soy, 3.2 g egg white and 3.1 g wheat protein; minerals mostly from the soy protein; " +
+      "B vitamins from the yeast extract and egg white; vitamin E, vitamin K and ALA from about 3.5 g of sunflower and rapeseed oil. " +
+      "No B12 is counted (the label lists none added). The oil it is fried in at home is not included. No DHA or EPA.",
+    defaultGrams: 75,
+    portions: [
+      { label: "portion (75 g)", grams: 75 },
+      { label: "whole pack (150 g)", grams: 150 },
+    ],
+    per100: {
+      kcal: 148,
+      protein: 15.8,
+      fat: 4,
+      carbs: 9.4,
+      fiber: 5.8,
+      sodium: 520,
+      omega3: 0,
+      ala: 0.15,
+      vitA: 0,
+      vitC: 0,
+      vitD: 0,
+      vitE: 1,
+      vitK: 3,
+      b1: 0.1,
+      b2: 0.15,
+      b3: 1,
+      b5: 0.3,
+      b6: 0.08,
+      folate: 25,
+      b12: 0,
+      choline: 20,
+      calcium: 35,
+      iron: 2,
+      magnesium: 20,
+      phosphorus: 130,
+      potassium: 150,
+      zinc: 0.8,
+      copper: 0.2,
+      manganese: 0.3,
+      selenium: 4,
+      histidine: 0.38,
+      isoleucine: 0.75,
+      leucine: 1.27,
+      lysine: 0.86,
+      metcys: 0.56,
+      phetyr: 1.42,
+      threonine: 0.58,
+      tryptophan: 0.2,
+      valine: 0.81,
+    },
+  },
 ];
 
 // my foods whose name or aliases contain every word typed
