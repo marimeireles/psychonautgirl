@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Check, ChevronLeft, ChevronRight, Search, Settings, X } from "lucide-react";
 import { NUTRIENTS_VERSION, nutrients, nutrientGroups, fmtAmount, hasAminos, type NutrientGroup, type Per100 } from "@/data/nutrients";
+import { searchUkFoods } from "@/lib/ukFoods";
 import { estimateIodine } from "@/data/iodine";
 import { estimateCreatine } from "@/data/creatine";
 import { supplementDoses } from "@/data/supplements";
@@ -717,11 +718,16 @@ const Food = () => {
     setSearching(true);
     setPicked(null);
     setManual(null);
+    // my own foods first, then the UK food tables (kept in the page, so always there), then the US database
+    let local: FoodHit[] = mine;
     try {
-      setHits([...mine, ...(await searchFoods(parsed.text))]);
+      local = [...mine, ...(await searchUkFoods(parsed.text))];
+      setHits([...local, ...(await searchFoods(parsed.text))]);
     } catch (e) {
-      setHits(mine.length > 0 ? mine : null);
-      toast.error(e instanceof Error ? e.message : "search failed");
+      // the US database is someone else's service and goes down now and then: everything else still works without it
+      setHits(local);
+      const why = e instanceof Error ? e.message : "search failed";
+      if (local.length === 0) toast.error(`the US food database isn't answering right now (${why}), and nothing else matched. Try other words, or add it by hand.`);
     } finally {
       setSearching(false);
     }
@@ -1074,7 +1080,7 @@ const Food = () => {
                   <span className="text-sm font-bold">{h.name}</span>
                   <span className="flex items-center gap-2 flex-shrink-0 text-xs">
                     {hasAminos(h.per100) && <span className="soft font-bold">aminos ✓</span>}
-                    <span className="soft font-bold">{h.source}</span>
+                    <span className="soft font-bold">{h.source === "uk" ? "uk 🇬🇧" : h.source}</span>
                     <span className="font-bold leaf">{Math.round(h.per100.kcal)} kcal/100g</span>
                   </span>
                 </button>
