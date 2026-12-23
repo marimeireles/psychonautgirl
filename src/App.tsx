@@ -14,6 +14,7 @@ import NotFound from "./pages/NotFound";
 const Ukiepc = lazy(() => import("./pages/Ukiepc"));
 const Interview = lazy(() => import("./pages/Interview"));
 const Food = lazy(() => import("./pages/Food"));
+const Polls = lazy(() => import("./pages/Polls"));
 const Principles = lazy(() => import("./pages/Principles"));
 const NoteDaemon = lazy(() => import("./components/NoteDaemon"));
 
@@ -58,6 +59,8 @@ const App = () => {
           <Route path="/ukiepc" element={<Suspense fallback={<PageLoader />}><Ukiepc /></Suspense>} />
           <Route path="/interview" element={<Suspense fallback={<PageLoader />}><Interview /></Suspense>} />
           <Route path="/food" element={<Suspense fallback={<PageLoader />}><Food /></Suspense>} />
+          <Route path="/polls" element={<Suspense fallback={<PageLoader />}><Polls /></Suspense>} />
+          <Route path="/polls/:id" element={<Suspense fallback={<PageLoader />}><Polls /></Suspense>} />
           <Route path="/principles-of-intelligence" element={<Suspense fallback={<div style={{ minHeight: "100vh", background: "#020304" }} />}><Principles /></Suspense>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

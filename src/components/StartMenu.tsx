@@ -91,6 +91,7 @@ export const StartMenu = ({ isOpen, onClose, onOpenBlog, onOpenWindow }: StartMe
     { icon: "🔨", text: "Project ideas", onClick: then(() => onOpenWindow("projects")) },
     { icon: "🧠", text: "Anki Flashcards", onClick: then(() => navigate("/anki")) },
     { icon: "🌿", text: "Food Diary", onClick: then(() => navigate("/food")) },
+    { icon: "📊", text: "Polls", onClick: then(() => navigate("/polls")) },
   ];
   const interviews: Entry[] = [
     { icon: "🏆", text: "Competitive Programming", asLink: true, onClick: then(() => navigate("/ukiepc")) },

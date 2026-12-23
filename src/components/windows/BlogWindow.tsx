@@ -138,7 +138,7 @@ export const BlogWindow = ({ blogName, onOpenAcademicWork }: BlogWindowProps) =>
           </Dropdown>
 
           <Dropdown title="As a researcher">
-            <p>I support <a href="https://80000hours.org/problem-profiles/artificial-intelligence/" target="_blank" className="text-primary hover:underline">AI alignment</a>.</p>
+            <p>I support <a href="https://arxiv.org/abs/2605.10310" target="_blank" className="text-primary hover:underline">AI alignment</a>.</p>
             <div className="win95-border bg-muted p-2 space-y-2">
               <h4 className="font-bold">The numinousity of science</h4>
               <p>I want science to be peer reviewed, but I also want the rawness of its authors to come through their work in a way that scientific "rigor" (and I'm using the word pejoratively) doesn't allow for.</p>
